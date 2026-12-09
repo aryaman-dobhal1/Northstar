@@ -20,7 +20,14 @@ from pgvector.sqlalchemy import Vector
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql://postgres:postgres@localhost:5432/chatbot",
-)
+).strip()
+
+# Hosting dashboards hand out URLs in several spellings (postgres://,
+# postgresql+psycopg://). The image ships psycopg2, so use that driver.
+for prefix in ("postgresql+psycopg://", "postgresql+psycopg2://", "postgresql://", "postgres://"):
+    if DATABASE_URL.startswith(prefix):
+        DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len(prefix):]
+        break
 
 EMBEDDING_DIMENSION = 384
 
