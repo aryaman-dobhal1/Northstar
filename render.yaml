@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: northstar-rag-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: documents
+      - key: MAX_UPLOAD_MB
+        value: "100"
+      # Public demo: every browser gets private chats and uploads, sample
+      # documents are shared and read-only, and visitor data expires.
+      - key: DEMO_MODE
+        value: "true"
+      - key: SEED_SAMPLE_DOCUMENTS
+        value: "true"
+      - key: DEMO_MAX_UPLOAD_MB
+        value: "10"
+      - key: DEMO_MAX_PAGES
+        value: "40"
+      - key: DEMO_UPLOADS_PER_DAY
+        value: "5"
+      - key: DEMO_QUESTIONS_PER_HOUR
+        value: "30"
+      - key: DEMO_UPLOAD_TTL_HOURS
+        value: "24"
+      - key: DEMO_CHAT_TTL_DAYS
+        value: "7"

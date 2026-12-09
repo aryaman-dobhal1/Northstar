@@ -1,0 +1,106 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 3101 >>
+stream
+BT /F2 20 Tf 72 690.0 Td (Workspace Guide) Tj ET
+BT /F1 9.5 Tf 72 670.0 Td (A sample document. It explains how this workspace stores documents and answers questions.) Tj ET
+BT /F2 13.5 Tf 72 634.0 Td (What the workspace does) Tj ET
+BT /F1 11 Tf 72 614.5 Td (The workspace answers questions using only the documents that have been added to it. Every) Tj ET
+BT /F1 11 Tf 72 599.0 Td (answer is built from passages found in those documents, and each answer lists the) Tj ET
+BT /F1 11 Tf 72 583.5 Td (document, version and page that supported it. When the documents do not contain an answer,) Tj ET
+BT /F1 11 Tf 72 568.0 Td (the assistant says so instead of guessing.) Tj ET
+BT /F2 13.5 Tf 72 529.0 Td (Collections) Tj ET
+BT /F1 11 Tf 72 509.5 Td (Documents are grouped into collections. A collection is searched only while it is) Tj ET
+BT /F1 11 Tf 72 494.0 Td (connected. When you ask a question you can search every connected collection or choose) Tj ET
+BT /F1 11 Tf 72 478.5 Td (specific ones from the composer.) Tj ET
+BT /F1 11 Tf 72 456.0 Td (This workspace starts with three collections: Knowledge Documents for guides and) Tj ET
+BT /F1 11 Tf 72 440.5 Td (handbooks, Study Documents for notes and course material, and Reference Documents for) Tj ET
+BT /F1 11 Tf 72 425.0 Td (glossaries and manuals.) Tj ET
+BT /F2 13.5 Tf 72 386.0 Td (Adding documents) Tj ET
+BT /F1 11 Tf 72 366.5 Td (PDF and Word \(.docx\) files can be added from the Documents page or by dropping them) Tj ET
+BT /F1 11 Tf 72 351.0 Td (anywhere in the window. Scanned PDF pages are read with optical character recognition, so) Tj ET
+BT /F1 11 Tf 72 335.5 Td (image-only pages can still be searched.) Tj ET
+BT /F1 11 Tf 72 313.0 Td (Adding a file with the same name to the same collection creates a new version of that) Tj ET
+BT /F1 11 Tf 72 297.5 Td (document. Only the newest ready version is used for answers. Earlier versions stay listed) Tj ET
+BT /F1 11 Tf 72 282.0 Td (in the document's history. If a new file is identical to a version that is already) Tj ET
+BT /F1 11 Tf 72 266.5 Td (indexed, nothing is processed again.) Tj ET
+BT /F2 13.5 Tf 72 227.5 Td (Indexing) Tj ET
+BT /F1 11 Tf 72 208.0 Td (After a file is added it is indexed in the background. Indexing reads the document one) Tj ET
+BT /F1 11 Tf 72 192.5 Td (page or section at a time, splits the text into passages and stores a numeric) Tj ET
+BT /F1 11 Tf 72 177.0 Td (representation of each passage, called an embedding.) Tj ET
+BT /F1 11 Tf 75 157.5 Td (-) Tj ET
+BT /F1 11 Tf 86 157.5 Td (Passages are about 800 characters long and overlap by 150 characters, so a sentence) Tj ET
+BT /F1 11 Tf 86 142.0 Td (that falls on a boundary is not lost.) Tj ET
+BT /F1 11 Tf 75 122.5 Td (-) Tj ET
+BT /F1 11 Tf 86 122.5 Td (Progress is saved after every page. If indexing stops, it can be retried and) Tj ET
+BT /F1 11 Tf 86 107.0 Td (continues from the last saved page instead of starting over.) Tj ET
+BT /F1 11 Tf 75 87.5 Td (-) Tj ET
+BT /F1 11 Tf 86 87.5 Td (A document cannot be deleted or retried while it is being indexed.) Tj ET
+BT /F1 9 Tf 500 42 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1990 >>
+stream
+BT /F2 13.5 Tf 72 698.0 Td (Asking questions) Tj ET
+BT /F1 11 Tf 72 678.5 Td (When you ask a question, the question is turned into an embedding and compared with the) Tj ET
+BT /F1 11 Tf 72 663.0 Td (stored passages. The closest passages are passed to the language model together with the) Tj ET
+BT /F1 11 Tf 72 647.5 Td (question. By default up to six passages are considered; this can be changed in Settings to) Tj ET
+BT /F1 11 Tf 72 632.0 Td (any number from 1 to 20.) Tj ET
+BT /F1 11 Tf 72 609.5 Td (Passages whose similarity is below 0.35 are ignored. If no passage is close enough, the) Tj ET
+BT /F1 11 Tf 72 594.0 Td (answer is: The information is not available in the connected knowledge sources.) Tj ET
+BT /F2 13.5 Tf 72 555.0 Td (Reading the evidence) Tj ET
+BT /F1 11 Tf 72 535.5 Td (Each answer can be opened in the evidence panel. The panel shows every passage that was) Tj ET
+BT /F1 11 Tf 72 520.0 Td (used, the document and page it came from, and its similarity score. Each citation links to) Tj ET
+BT /F1 11 Tf 72 504.5 Td (the document it came from.) Tj ET
+BT /F2 13.5 Tf 72 465.5 Td (Conversations and memory) Tj ET
+BT /F1 11 Tf 72 446.0 Td (Conversations are saved and can be renamed, pinned or deleted. If you tell the assistant) Tj ET
+BT /F1 11 Tf 72 430.5 Td (your name, for example by writing My name is Sam, it remembers the name for later) Tj ET
+BT /F1 11 Tf 72 415.0 Td (questions about you. It does not remember anything else about you.) Tj ET
+BT /F2 13.5 Tf 72 376.0 Td (Public demo) Tj ET
+BT /F1 11 Tf 72 356.5 Td (When the workspace runs as a public demo, your conversations and uploads are visible only) Tj ET
+BT /F1 11 Tf 72 341.0 Td (in your browser. The sample documents are shared with every visitor and cannot be changed.) Tj ET
+BT /F1 11 Tf 72 325.5 Td (Uploads and questions are limited, and uploads are removed after a set time. The current) Tj ET
+BT /F1 11 Tf 72 310.0 Td (limits are listed in Settings.) Tj ET
+BT /F1 9 Tf 500 42 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Title (Workspace Guide) /Producer (Sample document) >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000326 00000 n 
+0000003479 00000 n 
+0000003615 00000 n 
+0000005657 00000 n 
+0000005793 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R /Info 9 0 R >>
+startxref
+5867
+%%EOF

@@ -1,0 +1,146 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 3307 >>
+stream
+BT /F2 20 Tf 72 690.0 Td (Study Notes: Introduction to Information) Tj ET
+BT /F2 20 Tf 72 660.0 Td (Retrieval) Tj ET
+BT /F1 9.5 Tf 72 640.0 Td (A sample document. Course-style notes on how search systems find relevant text.) Tj ET
+BT /F2 13.5 Tf 72 604.0 Td (1. What information retrieval is) Tj ET
+BT /F1 11 Tf 72 584.5 Td (Information retrieval is the task of finding material, usually documents or passages of) Tj ET
+BT /F1 11 Tf 72 569.0 Td (text, that satisfies an information need from within a large collection. A search engine,) Tj ET
+BT /F1 11 Tf 72 553.5 Td (a library catalogue and a question-answering assistant are all retrieval systems. The user) Tj ET
+BT /F1 11 Tf 72 538.0 Td (expresses the need as a query, and the system returns items ranked by how relevant they) Tj ET
+BT /F1 11 Tf 72 522.5 Td (are likely to be.) Tj ET
+BT /F1 11 Tf 72 500.0 Td (Relevance is judged against the information need, not the literal words of the query. A) Tj ET
+BT /F1 11 Tf 72 484.5 Td (query for car insurance costs is satisfied by a passage about vehicle insurance premiums) Tj ET
+BT /F1 11 Tf 72 469.0 Td (even though the words differ. Much of the history of the field is about closing this gap) Tj ET
+BT /F1 11 Tf 72 453.5 Td (between words and meaning.) Tj ET
+BT /F2 13.5 Tf 72 414.5 Td (2. Documents, terms and the inverted index) Tj ET
+BT /F1 11 Tf 72 395.0 Td (Classic systems break text into terms through tokenization, usually splitting on spaces) Tj ET
+BT /F1 11 Tf 72 379.5 Td (and punctuation and converting to lower case. Some systems also remove very common stop) Tj ET
+BT /F1 11 Tf 72 364.0 Td (words such as the and of, and reduce words to a stem, so that connect, connected and) Tj ET
+BT /F1 11 Tf 72 348.5 Td (connecting match each other.) Tj ET
+BT /F1 11 Tf 72 326.0 Td (An inverted index maps each term to the list of documents that contain it, often with the) Tj ET
+BT /F1 11 Tf 72 310.5 Td (positions where it occurs. To answer a query the system looks up each query term and) Tj ET
+BT /F1 11 Tf 72 295.0 Td (combines the lists. This is why keyword search stays fast on very large collections: it) Tj ET
+BT /F1 11 Tf 72 279.5 Td (never has to scan every document.) Tj ET
+BT /F2 13.5 Tf 72 240.5 Td (3. Ranking with TF-IDF and BM25) Tj ET
+BT /F1 11 Tf 72 221.0 Td (Term frequency \(TF\) counts how often a term appears in a document. Inverse document) Tj ET
+BT /F1 11 Tf 72 205.5 Td (frequency \(IDF\) rewards terms that are rare across the collection, because a rare term) Tj ET
+BT /F1 11 Tf 72 190.0 Td (says more about a document than a common one. IDF is commonly computed as the logarithm of) Tj ET
+BT /F1 11 Tf 72 174.5 Td (the number of documents divided by the number of documents that contain the term.) Tj ET
+BT /F1 11 Tf 72 152.0 Td (TF-IDF multiplies the two, so a document scores highly for a term that it uses often and) Tj ET
+BT /F1 11 Tf 72 136.5 Td (that few other documents use. BM25 refines this idea in two ways: repeated occurrences of) Tj ET
+BT /F1 11 Tf 72 121.0 Td (a term add less and less to the score, and long documents are normalised so they are not) Tj ET
+BT /F1 11 Tf 72 105.5 Td (favoured simply for containing more words. BM25 remains a strong baseline for keyword) Tj ET
+BT /F1 11 Tf 72 90.0 Td (search.) Tj ET
+BT /F1 9 Tf 500 42 Td (Page 1 of 3) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 3556 >>
+stream
+BT /F2 13.5 Tf 72 698.0 Td (4. Dense retrieval with embeddings) Tj ET
+BT /F1 11 Tf 72 678.5 Td (An embedding model converts a piece of text into a vector, a fixed-length list of numbers,) Tj ET
+BT /F1 11 Tf 72 663.0 Td (so that texts with similar meaning produce vectors that point in similar directions.) Tj ET
+BT /F1 11 Tf 72 647.5 Td (Retrieval then becomes a search for the stored vectors nearest to the query vector.) Tj ET
+BT /F1 11 Tf 72 625.0 Td (Closeness is usually measured with cosine similarity, the cosine of the angle between two) Tj ET
+BT /F1 11 Tf 72 609.5 Td (vectors. It ranges from -1 to 1, and higher values mean more similar text. When vectors) Tj ET
+BT /F1 11 Tf 72 594.0 Td (are normalised to length one, cosine similarity equals the dot product. Cosine distance is) Tj ET
+BT /F1 11 Tf 72 578.5 Td (defined as one minus cosine similarity.) Tj ET
+BT /F1 11 Tf 72 556.0 Td (Dense retrieval finds passages that share meaning without sharing words, which keyword) Tj ET
+BT /F1 11 Tf 72 540.5 Td (search misses. Keyword search is better at exact identifiers, names and rare terms. Hybrid) Tj ET
+BT /F1 11 Tf 72 525.0 Td (systems run both and merge the rankings.) Tj ET
+BT /F2 13.5 Tf 72 486.0 Td (5. Chunking) Tj ET
+BT /F1 11 Tf 72 466.5 Td (Long documents are split into chunks before they are embedded, because one vector cannot) Tj ET
+BT /F1 11 Tf 72 451.0 Td (represent many pages of text well and because a language model can only read a limited) Tj ET
+BT /F1 11 Tf 72 435.5 Td (amount of context. Small chunks are precise but can lose surrounding context; large chunks) Tj ET
+BT /F1 11 Tf 72 420.0 Td (keep context but dilute the match. Overlapping neighbouring chunks by a small amount keeps) Tj ET
+BT /F1 11 Tf 72 404.5 Td (sentences that cross a boundary searchable.) Tj ET
+BT /F2 13.5 Tf 72 365.5 Td (6. Measuring retrieval quality) Tj ET
+BT /F1 11 Tf 75 349.0 Td (-) Tj ET
+BT /F1 11 Tf 86 349.0 Td (Precision is the share of retrieved items that are relevant.) Tj ET
+BT /F1 11 Tf 75 329.5 Td (-) Tj ET
+BT /F1 11 Tf 86 329.5 Td (Recall is the share of all relevant items that were retrieved.) Tj ET
+BT /F1 11 Tf 75 310.0 Td (-) Tj ET
+BT /F1 11 Tf 86 310.0 Td (Precision at k measures precision within the top k results, which matches how people) Tj ET
+BT /F1 11 Tf 86 294.5 Td (read a ranked list.) Tj ET
+BT /F1 11 Tf 75 275.0 Td (-) Tj ET
+BT /F1 11 Tf 86 275.0 Td (Mean reciprocal rank averages one divided by the position of the first relevant) Tj ET
+BT /F1 11 Tf 86 259.5 Td (result across many queries.) Tj ET
+BT /F1 11 Tf 72 237.0 Td (Precision and recall pull against each other: returning more results tends to raise recall) Tj ET
+BT /F1 11 Tf 72 221.5 Td (and lower precision. A similarity threshold is one way to choose the balance, by) Tj ET
+BT /F1 11 Tf 72 206.0 Td (discarding results that are not close enough to the query.) Tj ET
+BT /F2 13.5 Tf 72 167.0 Td (7. Retrieval-augmented generation) Tj ET
+BT /F1 11 Tf 72 147.5 Td (Retrieval-augmented generation \(RAG\) combines a retrieval system with a language model.) Tj ET
+BT /F1 11 Tf 72 132.0 Td (The system retrieves the passages most relevant to a question and gives them to the model) Tj ET
+BT /F1 11 Tf 72 116.5 Td (together with the question, with instructions to answer only from those passages. This) Tj ET
+BT /F1 11 Tf 72 101.0 Td (keeps answers grounded in specific sources, makes it possible to cite them, and lets the) Tj ET
+BT /F1 11 Tf 72 85.5 Td (system use documents the model was never trained on.) Tj ET
+BT /F1 9 Tf 500 42 Td (Page 2 of 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 1028 >>
+stream
+BT /F1 11 Tf 72 704.5 Td (RAG does not remove every error. If retrieval misses the right passage, the model cannot) Tj ET
+BT /F1 11 Tf 72 689.0 Td (use it, and a model may still misread a passage. Good systems therefore show their sources) Tj ET
+BT /F1 11 Tf 72 673.5 Td (and refuse to answer when the evidence is missing.) Tj ET
+BT /F2 13.5 Tf 72 634.5 Td (Review questions) Tj ET
+BT /F1 11 Tf 75 618.0 Td (-) Tj ET
+BT /F1 11 Tf 86 618.0 Td (Why does IDF give more weight to rare terms?) Tj ET
+BT /F1 11 Tf 75 598.5 Td (-) Tj ET
+BT /F1 11 Tf 86 598.5 Td (What does BM25 change compared with plain TF-IDF?) Tj ET
+BT /F1 11 Tf 75 579.0 Td (-) Tj ET
+BT /F1 11 Tf 86 579.0 Td (When is keyword search more reliable than dense retrieval?) Tj ET
+BT /F1 11 Tf 75 559.5 Td (-) Tj ET
+BT /F1 11 Tf 86 559.5 Td (What is the trade-off when choosing a chunk size?) Tj ET
+BT /F1 11 Tf 75 540.0 Td (-) Tj ET
+BT /F1 11 Tf 86 540.0 Td (How does a similarity threshold affect precision and recall?) Tj ET
+BT /F1 9 Tf 500 42 Td (Page 3 of 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Title (Study Notes: Introduction to Information Retrieval) /Producer (Sample document) >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000003692 00000 n 
+0000003828 00000 n 
+0000007436 00000 n 
+0000007572 00000 n 
+0000008652 00000 n 
+0000008789 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R /Info 11 0 R >>
+startxref
+8899
+%%EOF
