@@ -36,10 +36,12 @@
 .hero-title {
   font-family: var(--serif); font-weight: 400; font-size: var(--step-5); line-height: 0.92; letter-spacing: -0.02em;
 }
-.hero-title .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+/* Extra bottom room keeps descenders (g, y) inside the reveal mask; the
+   negative margin keeps the lines as tight as before. */
+.hero-title .line { display: block; overflow: hidden; padding-bottom: 0.24em; margin-bottom: -0.18em; }
 .hero-title .line > span { display: inline-block; animation: rise 1.2s var(--ease) both; }
 .hero-title .line:nth-child(2) > span { animation-delay: 0.12s; color: var(--muted); }
-@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes rise { from { transform: translateY(135%); } to { transform: none; } }
 .hero-sub {
   max-width: 34em; margin-top: 22px; color: var(--muted); font-size: var(--step-1); line-height: 1.55;
   animation: fade 1s 0.5s both;
@@ -118,3 +120,11 @@
   .hero-actions .btn { width: 100%; }
   .l-foot { flex-direction: column; }
 }
+
+/* Skip link: hidden until it receives keyboard focus. */
+.skip {
+  position: fixed; top: 12px; left: 12px; z-index: 100; padding: 10px 14px; border-radius: 8px;
+  background: var(--text); color: var(--bg); font-size: var(--step--1);
+  transform: translateY(-160%); transition: transform 0.2s;
+}
+.skip:focus-visible { transform: none; }
