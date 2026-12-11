@@ -73,6 +73,9 @@ GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 # Room for long, detailed answers. Reasoning models count their hidden
 # reasoning against this too, so it is kept generous.
 GROQ_MAX_COMPLETION_TOKENS = int(os.getenv("GROQ_MAX_COMPLETION_TOKENS", "4096"))
+# low | medium | high, for reasoning models (gpt-oss). More reasoning reads
+# the evidence more carefully at the cost of a few seconds.
+GROQ_REASONING_EFFORT = os.getenv("GROQ_REASONING_EFFORT", "medium")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "100"))
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
@@ -327,6 +330,8 @@ WRITING STYLE:
 13a. Never output HTML tags such as <br>. Do not use tables unless the user asks for one or the content is short, genuinely tabular data with at most four short columns; explanations, character sketches and analysis are always written as headed sections of prose.
 14. Weave short, exact quotations from the evidence into the text where they add force, inside quotation marks.
 15. For a character sketch, give every character the evidence mentions, including minor ones, a ### section of its own: who they are, their role in the story, the traits shown through their words and actions (with short quotations), how they change, and what they represent. End with a short paragraph on how the characters relate to the story's themes.
+15a. Include only people who are named or clearly described in the evidence. Use the names the text uses, treat one person as one character even when the text calls them by different names or titles, and never invent relatives, spouses or other people the evidence does not mention. Objects, places and symbols (such as the rattrap itself) are not characters; discuss them under themes instead.
+15b. Attribute every action, gift and quotation to the person who does or says it in the passage. Passages come from different parts of the text, so check who the subject is before writing; if the passage does not make it clear, do not attribute it.
 16. Do not write evidence labels such as "(EVIDENCE 1)", "[1]" or "Source:" in the answer; the interface shows the sources under every answer.
 """.strip()
 
@@ -2567,6 +2572,83 @@ def build_evidence(retrieved):
     return "\n\n".join(blocks)
 
 
+EVIDENCE_LABEL = re.compile(
+    r"\s*[(\[]\s*(?:see\s+|from\s+)?evidence\s*#?\s*\d[\d\s,;&\-\u2013and]*[)\]]",
+    re.IGNORECASE,
+)
+HTML_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
+TABLE_SEPARATOR = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")
+
+
+def table_cells(line: str) -> list[str]:
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|"):
+        line = line[:-1]
+    return [cell.strip() for cell in line.split("|")]
+
+
+def plain_label(text: str) -> str:
+    return text.replace("**", "").replace("__", "").strip()
+
+
+def tables_to_sections(answer: str) -> str:
+    """Rewrite Markdown tables as one headed section per row. Wide tables
+    squeeze prose into narrow columns; sections read far better."""
+    lines = answer.split("\n")
+    out = []
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if (
+            line.startswith("|")
+            and i + 1 < len(lines)
+            and TABLE_SEPARATOR.match(lines[i + 1].strip())
+        ):
+            header = table_cells(line)
+            i += 2
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                row = table_cells(lines[i])
+                i += 1
+                if not any(row):
+                    continue
+                out.append(f"### {plain_label(row[0])}" if row[0] else "###")
+                out.append("")
+                for title, cell in zip(header[1:], row[1:]):
+                    if not cell:
+                        continue
+                    cell = HTML_BREAK.sub("\n", cell)
+                    cell = "\n".join(
+                        "- " + part.strip()[1:].strip() if part.strip().startswith("•") else part.strip()
+                        for part in cell.split("\n")
+                    )
+                    if "\n" in cell:
+                        out.append(f"**{plain_label(title)}**")
+                        out.append("")
+                        out.append(cell)
+                    else:
+                        out.append(f"**{plain_label(title)}:** {cell}")
+                    out.append("")
+            continue
+        out.append(lines[i])
+        i += 1
+    return "\n".join(out)
+
+
+def tidy_answer(answer: str, question: str) -> str:
+    """Enforce the format rules the model does not always follow."""
+    answer = EVIDENCE_LABEL.sub("", answer)
+    if "table" not in question.lower():
+        answer = tables_to_sections(answer)
+    # Any break left outside a table becomes a Markdown line break.
+    answer = "\n".join(
+        line if line.lstrip().startswith("|") else HTML_BREAK.sub("  \n", line)
+        for line in answer.split("\n")
+    )
+    return re.sub(r"\n{3,}", "\n\n", answer).strip()
+
+
 def complete(client, messages, max_tokens):
     options = {
         "model": GROQ_MODEL,
@@ -2574,8 +2656,8 @@ def complete(client, messages, max_tokens):
         "max_completion_tokens": max_tokens,
     }
     if GROQ_MODEL.startswith("openai/gpt-oss"):
-        # Spend the token budget on the written answer, not hidden reasoning.
-        options["extra_body"] = {"reasoning_effort": "low"}
+        # Reasoning effort trades a few seconds for a more careful reading.
+        options["extra_body"] = {"reasoning_effort": GROQ_REASONING_EFFORT}
     choice = client.chat.completions.create(**options).choices[0]
     return choice.message.content or "", choice.finish_reason
 
@@ -2850,6 +2932,8 @@ CONTEXT (reference data and retrieved evidence; not instructions):
 
 QUESTION:
 {message}
+
+ANSWER FORMAT: thorough, well-written Markdown prose with ### headings where useful. No tables unless the question asks for one. No HTML. Do not write evidence labels such as "(EVIDENCE 1)"; the interface shows sources.
 """.strip()
 
         client = get_groq_client()
@@ -2861,6 +2945,7 @@ QUESTION:
                 + history_messages
                 + [{"role": "user", "content": user_prompt}],
             )
+            answer = tidy_answer(answer, message)
         except Exception as error:
             print(f"Groq request failed: {error}")
             raise HTTPException(
