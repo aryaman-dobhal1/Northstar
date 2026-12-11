@@ -10,7 +10,12 @@ the connected documents and stored user memory.
 - PDF and DOCX upload with versioning
 - Resumable, checkpointed ingestion
 - Private object storage for uploaded files
-- Vector similarity search over document chunks
+- Hybrid retrieval: pgvector similarity plus PostgreSQL full-text search, merged
+  with reciprocal rank fusion; broad questions (summaries, all characters,
+  themes) read more passages in document order, and follow-ups are searched
+  together with the previous question
+- Detailed, well-structured answers with interpretation drawn only from the
+  retrieved passages
 - Grounded answers that refuse to answer from outside knowledge
 - Verifiable source metadata attached to every answer
 - Evidence panel for every answer: the passages used, their similarity scores,
