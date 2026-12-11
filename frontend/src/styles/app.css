@@ -267,7 +267,8 @@ input[type='range'] { accent-color: var(--blue); width: 100%; }
 .code pre { margin: 0; padding: 14px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.8125rem; line-height: 1.6; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
 .md table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
-.md th, .md td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.md th, .md td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: normal; word-break: normal; min-width: 8.5rem; }
+.md th:first-child, .md td:first-child { min-width: 7rem; }
 .md th { font-weight: 600; background: var(--surface); }
 .md tr:last-child td { border-bottom: 0; }
 .md td { font-variant-numeric: tabular-nums; }

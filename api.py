@@ -6,7 +6,7 @@ import re
 import shutil
 import threading
 import time
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -21,7 +21,7 @@ from PIL import Image
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from supabase import create_client
-from sqlalchemy import desc, func, text, true
+from sqlalchemy import desc, func, text, true, tuple_
 from sqlalchemy.orm import Session
 
 from database import (
@@ -70,6 +70,9 @@ STORAGE_ROOT = Path(os.getenv("STORAGE_ROOT", "document_storage"))
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDING_CACHE_DIR = os.getenv("FASTEMBED_CACHE_PATH", "models")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+# Room for long, detailed answers. Reasoning models count their hidden
+# reasoning against this too, so it is kept generous.
+GROQ_MAX_COMPLETION_TOKENS = int(os.getenv("GROQ_MAX_COMPLETION_TOKENS", "4096"))
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "100"))
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
@@ -320,9 +323,10 @@ GROUNDING RULES:
 
 WRITING STYLE:
 12. Write rich, thorough, well-organised answers. Unless the user asks for brevity, explain fully: give context, the key points, supporting details and a closing synthesis.
-13. Write in clear, polished prose with a natural flow. Use Markdown: a short heading where it helps, paragraphs for explanation, bullet lists only for genuinely list-like content, and bold for key names or terms.
+13. Write in clear, polished prose with a natural flow. Use Markdown: ### headings to organise longer answers, paragraphs for explanation, bullet lists only for genuinely list-like content, and bold for key names or terms.
+13a. Never output HTML tags such as <br>. Do not use tables unless the user asks for one or the content is short, genuinely tabular data with at most four short columns; explanations, character sketches and analysis are always written as headed sections of prose.
 14. Weave short, exact quotations from the evidence into the text where they add force, inside quotation marks.
-15. For a character sketch, cover each character the evidence mentions: who they are, their role, traits shown through their words and actions, how they change, and what they represent.
+15. For a character sketch, give every character the evidence mentions, including minor ones, a ### section of its own: who they are, their role in the story, the traits shown through their words and actions (with short quotations), how they change, and what they represent. End with a short paragraph on how the characters relate to the story's themes.
 16. Do not write evidence labels such as "(EVIDENCE 1)", "[1]" or "Source:" in the answer; the interface shows the sources under every answer.
 """.strip()
 
@@ -2311,7 +2315,7 @@ BROAD_QUESTION_PATTERN = re.compile(
     r"critically|elaborate|in detail|detailed)\b",
     re.IGNORECASE,
 )
-BROAD_TOP_K = 14
+BROAD_TOP_K = 18
 BROAD_SIMILARITY_FLOOR = 0.15
 RRF_K = 60
 
@@ -2334,8 +2338,9 @@ def is_broad_question(message: str) -> bool:
 
 
 def keyword_terms(message: str) -> list[str]:
-    """Content words for full-text search. Only [a-z0-9] reaches to_tsquery."""
-    words = re.findall(r"[A-Za-z0-9]+", message)
+    """Content words for full-text search. Only letters and digits (any
+    script, so names like Ramsjö survive) reach to_tsquery."""
+    words = re.findall(r"[^\W_]+", message)
     terms = [
         word.lower()
         for word in words
@@ -2461,9 +2466,56 @@ def retrieve_chunks(
                 candidates[key] = ((chunk, document, source, version), 1.0 - float(raw_distance))
             scores[key] += 1.0 / (RRF_K + rank)
 
-    chosen = sorted(scores, key=lambda key: scores[key], reverse=True)[:limit]
+    ranked = sorted(scores, key=lambda key: scores[key], reverse=True)
+    chosen = ranked[:limit]
 
-    if broad:
+    if broad and ranked:
+        # A question about a whole text ("all the characters") needs all of
+        # it, not only the passages closest to the question's wording. Keep
+        # the best half and spread the rest evenly over the main document.
+        (document_id, version_id), _ = Counter(key[:2] for key in ranked).most_common(1)[0]
+        positions = (
+            db.query(DocumentChunk.unit_index, DocumentChunk.chunk_index)
+            .filter(DocumentChunk.version_id == version_id)
+            .order_by(DocumentChunk.unit_index, DocumentChunk.chunk_index)
+            .all()
+        )
+        chosen = ranked[: limit // 2]
+        taken = set(chosen)
+        missing = [
+            (unit, chunk)
+            for unit, chunk in positions
+            if (document_id, version_id, unit, chunk) not in taken
+        ]
+        need = limit - len(chosen)
+        if missing and need > 0:
+            if len(missing) <= need:
+                spread = missing
+            else:
+                step = len(missing) / need
+                spread = [missing[int(i * step + step / 2)] for i in range(need)]
+
+            distance = DocumentChunk.embedding.cosine_distance(query_embedding)
+            rows = (
+                filtered_chunk_query(db, [distance.label("distance")], source_ids, visitor)
+                .filter(DocumentChunk.version_id == version_id)
+                .filter(tuple_(DocumentChunk.unit_index, DocumentChunk.chunk_index).in_(spread))
+                .all()
+            )
+            for chunk, document, source, version, raw_distance in rows:
+                key = key_of(chunk, document, version)
+                candidates.setdefault(key, ((chunk, document, source, version), 1.0 - float(raw_distance)))
+                if key not in taken:
+                    chosen.append(key)
+                    taken.add(key)
+
+        for key in ranked:
+            if len(chosen) >= limit:
+                break
+            if key not in taken:
+                chosen.append(key)
+                taken.add(key)
+
         # Read a whole-text question's passages in document order.
         chosen.sort()
 
@@ -2513,6 +2565,52 @@ def build_evidence(retrieved):
         )
 
     return "\n\n".join(blocks)
+
+
+def complete(client, messages, max_tokens):
+    options = {
+        "model": GROQ_MODEL,
+        "messages": messages,
+        "max_completion_tokens": max_tokens,
+    }
+    if GROQ_MODEL.startswith("openai/gpt-oss"):
+        # Spend the token budget on the written answer, not hidden reasoning.
+        options["extra_body"] = {"reasoning_effort": "low"}
+    choice = client.chat.completions.create(**options).choices[0]
+    return choice.message.content or "", choice.finish_reason
+
+
+def generate_answer(client, messages) -> str:
+    max_tokens = GROQ_MAX_COMPLETION_TOKENS
+    try:
+        answer, finish = complete(client, messages, max_tokens)
+    except Exception as error:
+        # Free tiers reject requests whose prompt plus budget is too large;
+        # retry once with a smaller budget before giving up.
+        if not any(word in str(error).lower() for word in ("413", "too large", "tokens per minute", "max_completion_tokens")):
+            raise
+        max_tokens = 2048
+        answer, finish = complete(client, messages, max_tokens)
+
+    if finish == "length" and answer:
+        # The answer hit the budget mid-sentence: ask once for the rest.
+        try:
+            more, finish = complete(
+                client,
+                messages
+                + [
+                    {"role": "assistant", "content": answer},
+                    {"role": "user", "content": "Continue the answer exactly where it stopped. Do not repeat anything already written and do not add a preamble."},
+                ],
+                max_tokens,
+            )
+            answer += more
+        except Exception as error:
+            print(f"Continuation failed: {error}")
+        if finish == "length":
+            answer += "\n\n*This answer reached its length limit. Ask a narrower question for the rest.*"
+
+    return answer
 
 
 @app.post("/chats/{chat_id}/regenerate")
@@ -2757,23 +2855,11 @@ QUESTION:
         client = get_groq_client()
 
         try:
-            response = client.chat.completions.create(
-                model=GROQ_MODEL,
-                messages=(
-                    [
-                        {
-                            "role": "system",
-                            "content": GROUNDED_SYSTEM_PROMPT,
-                        }
-                    ]
-                    + history_messages
-                    + [
-                        {
-                            "role": "user",
-                            "content": user_prompt,
-                        }
-                    ]
-                ),
+            answer = generate_answer(
+                client,
+                [{"role": "system", "content": GROUNDED_SYSTEM_PROMPT}]
+                + history_messages
+                + [{"role": "user", "content": user_prompt}],
             )
         except Exception as error:
             print(f"Groq request failed: {error}")
@@ -2781,8 +2867,6 @@ QUESTION:
                 status_code=502,
                 detail="The language model is busy right now. Try again in a minute.",
             ) from error
-
-        answer = response.choices[0].message.content or ""
 
         # --------------------------------------------------------
         # SAVE ASSISTANT MESSAGE + CITATIONS

@@ -39,10 +39,18 @@ const components = {
   a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>,
 }
 
+// Models sometimes write <br> tags, which Markdown shows as text. Inside a
+// table row they become a space; elsewhere a line break.
+const BR = /<br\s*\/?>/gi
+const tidyBreaks = (text) => String(text ?? '')
+  .split('\n')
+  .map((line) => (line.trimStart().startsWith('|') ? line.replace(BR, ' ') : line.replace(BR, '  \n')))
+  .join('\n')
+
 function Markdown({ children }) {
   return (
     <div className="md">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{children}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{tidyBreaks(children)}</ReactMarkdown>
     </div>
   )
 }
